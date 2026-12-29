@@ -31,6 +31,7 @@ ui('sheet').addEventListener('change',async()=>{
 });
 for(const btn of document.querySelectorAll('[data-tab]')) btn.addEventListener('click',()=>setTab(btn.dataset.tab));
 ui('search').addEventListener('input',()=>{query=ui('search').value;paintView();});
+ui('sort-payments').addEventListener('change',paintView);
 ui('filter').addEventListener('change',()=>{categoryFilter=ui('filter').value;paintView();});
 ui('edit-category').replaceChildren(...Object.entries(categories).map(([val,label])=>option(val,label)));
 ui('add-expense').addEventListener('click',()=>editItem({direction:'out',manual:true}));

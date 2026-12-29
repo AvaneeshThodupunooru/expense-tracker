@@ -2,11 +2,9 @@
 
 let workbook, fileName='', activeTab='categories', categoryFilter='', query='', editing, categoryChosen=false;
 function paintMetrics(){
-  const {netSpend,surplus,adjusted,unclear,transfersOut,transfersIn}=totals();
+  const {netSpend,unclear}=totals();
   ui('metrics').replaceChildren(...[
     ['Spending after repayments',netSpend,'With unclear payments included'],
-    [surplus>=0?'Net transfers received':'Net transfers sent',Math.abs(surplus),rupees(transfersOut)+' sent · '+rupees(transfersIn)+' received'],
-    ['Net outlay after transfers',adjusted,'Spending adjusted by the transfer balance'],
     ['Unclear expenses',unclear,payments.filter(p=>p.category==='Unclear').length+' payments to review']
   ].map(([label,value,detail])=>{
     const el=node('div',undefined,'metric');
@@ -44,6 +42,7 @@ function paintView(){
   for(const btn of document.querySelectorAll('[data-tab]')) btn.setAttribute('aria-pressed',String(btn.dataset.tab===activeTab));
   ui('filters').hidden=!['payments','receipts'].includes(activeTab);
   ui('filter').hidden=activeTab!=='payments';
+  ui('sort-payments').hidden=activeTab!=='payments';
   const notes={
     categories:'Select a category to see each payment. Transfers, investments and cash exchanges are shown below spending.',
     payments:'Open a payment to change its category or add cash received. Match an incoming transfer from the Receipts tab.',
@@ -83,6 +82,13 @@ function paintView(){
     const body=tableParts(['Date','Description','Category','Paid','Repaid','Your cost'],cls);
     const group=categoryGroups[categoryFilter];
     const list=payments.filter(p=>(!categoryFilter||p.category===categoryFilter||(group&&p.category.startsWith(group[0])))&&textMatches(p));
+    const order = {
+      oldest: (a,b) => a.date.localeCompare(b.date),
+      newest: (a,b) => b.date.localeCompare(a.date),
+      high: (a,b) => b.amount-a.amount,
+      low: (a,b) => a.amount-b.amount
+    };
+    list.sort(order[ui('sort-payments').value]);
     for(const p of list){
       const label=p.category==='Unclear'?node('span','Unclear expenses','badge'):categories[p.category];
       row(body,[dateText(p.date),action(p.description,()=>editItem(p)),label,rupees(p.amount),p.repaid?rupees(p.repaid):'—',excluded.has(p.category)?'—':rupees(p.net)],cls);

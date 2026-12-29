@@ -38,9 +38,7 @@ function recalculate(){
 }
 function totals(){
   const spending=payments.filter(item=>!excluded.has(item.category));
-  const transfersOut=sum(payments.filter(item=>item.category==='Transfers'),item=>item.amount);
-  const transfersIn=sum(receipts.filter(item=>item.transfers),item=>item.amount);
   const netSpend=sum(spending,item=>item.net);
-  return {netSpend,transfersOut,transfersIn,surplus:transfersIn-transfersOut,adjusted:netSpend-transfersIn+transfersOut,
+  return {netSpend,
     unclear:sum(spending.filter(item=>item.category==='Unclear'),item=>item.net)};
 }
