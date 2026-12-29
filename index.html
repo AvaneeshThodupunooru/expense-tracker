@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Expense Organizer</title>
+<link rel="stylesheet" href="styles.css">
+<script defer src="js/shared.js"></script>
+<script defer src="js/categories.js"></script>
+<script defer src="js/ledger.js"></script>
+<script defer src="js/excel-read.js"></script>
+<script defer src="js/excel-sync.js"></script>
+<script defer src="js/dashboard.js"></script>
+<script defer src="js/editor.js"></script>
+<script defer src="js/app.js"></script>
+<header class="top"><div class="top-inner"><div><h1>Expense Organizer</h1><p>Your spending, splits and transfers in one place.</p></div><div class="top-actions"><button class="secondary" id="open" type="button">Open Excel workbook</button><button class="secondary" id="link-excel" type="button">Link Excel workbook</button><button class="secondary" id="add-repayment" type="button">Add repayment</button><button class="primary" id="add-expense" type="button">Add expense</button><input id="file" type="file" accept=".xlsx,.xlsm" hidden></div></div></header>
+<main>
+  <div id="error" class="error" role="alert" hidden></div>
+  <div id="storage" class="notice" hidden>Your browser blocked local storage. Changes will last until you close this tab.</div>
+  <div id="sync-status" class="notice" role="status" hidden></div>
+  <section id="welcome" class="empty"><h2>Start tracking your spending</h2><p>Add an expense or repayment, or open an Excel workbook to bring in your history.</p><p class="muted">The ledger is saved in this browser. Opening another workbook replaces the imported rows and keeps entries added here.</p></section>
+  <div id="dashboard" hidden>
+    <div class="meta"><span id="file-info"></span><label id="sheet-label" hidden>Sheet <select id="sheet"></select></label></div>
+    <div class="metrics" id="metrics"></div>
+    <nav class="tabs" aria-label="Expense views">
+      <button type="button" data-tab="categories">Categories</button><button type="button" data-tab="payments">Payments</button><button type="button" data-tab="receipts">Receipts</button><button type="button" data-tab="people">People</button>
+    </nav>
+    <section class="panel"><div class="panel-head"><h2 id="view-title"></h2><div id="filters" class="filters" hidden><input id="search" type="search" placeholder="Search descriptions" aria-label="Search descriptions"><select id="filter" aria-label="Filter by category"></select></div></div><div class="scroll"><table id="table"></table></div></section>
+    <p id="view-note" class="outline-note"></p>
+  </div>
+</main>
+<dialog id="editor"><form id="edit-form">
+  <h2 id="edit-title"></h2><p id="edit-info" class="muted"></p>
+  <div id="entry-fields"><label>Date<input id="entry-date" type="date"></label><label>Description<input id="entry-description" placeholder="e.g. Canteen lunch"></label><label>Amount (₹)<input id="entry-amount" type="number" min=".01" max="100000000" step=".01"></label></div>
+  <label id="person-field">Person <input id="edit-person" placeholder="Optional"></label>
+  <div id="payment-fields"><label>Category<select id="edit-category"></select></label><label><input id="remember" type="checkbox">Use this category for future payments with the same description</label><label>Other cash or repayment (₹)<input id="edit-extra" type="number" min="0" step=".01"></label><label>Repayment note<input id="edit-note" placeholder="Optional"></label><p id="linked-info" class="muted"></p></div>
+  <div id="receipt-fields"><label>Apply this repayment to<select id="edit-target"></select></label><p id="receipt-note" class="muted"></p></div>
+  <footer class="actions"><button id="delete-entry" type="button" hidden>Delete entry</button><button id="cancel" type="button">Cancel</button><button class="primary" id="save-entry" type="submit">Save changes</button></footer>
+</form></dialog>
+</html>
