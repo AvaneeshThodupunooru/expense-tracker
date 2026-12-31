@@ -8,9 +8,10 @@ function editItem(item){
   editing=item;
   const payment=item.direction==='out';
   const isNew=!item.id;
+  const incoming=item.incoming||(!isNew&&!item.target);
   categoryChosen=!isNew;
-  ui('edit-title').textContent=isNew?(payment?'Add expense':'Add repayment'):(payment?'Edit payment':item.manual?'Edit repayment':'Match receipt');
-  ui('save-entry').textContent=isNew?(payment?'Save expense':'Save repayment'):'Save changes';
+  ui('edit-title').textContent=isNew?(payment?'Add expense':incoming?'Add money received':'Add repayment'):(payment?'Edit payment':item.manual?(incoming?'Edit receipt':'Edit repayment'):'Match receipt');
+  ui('save-entry').textContent=isNew?(payment?'Save expense':incoming?'Save receipt':'Save repayment'):'Save changes';
   ui('edit-info').hidden=isNew;
   ui('edit-info').textContent=isNew?'':dateText(item.date)+' · '+item.description+' · '+rupees(item.amount);
   ui('entry-fields').hidden=!item.manual;
@@ -22,7 +23,7 @@ function editItem(item){
   ui('person-field').hidden=!payment&&!item.manual;
   ui('edit-person').value=item.person||'';
   ui('payment-fields').hidden=!payment;
-  ui('receipt-fields').hidden=payment;
+  ui('receipt-fields').hidden=payment||Boolean(item.incoming);
   for(const input of ui('payment-fields').querySelectorAll('input,select')) input.disabled=!payment;
   if(payment){
     ui('edit-category').value=item.category||'Unclear';
@@ -43,7 +44,7 @@ function suggestCategory(){
   const person=normalize(ui('edit-person').value);
   const transfers=/^transfers?$/.test(person)||/\btransfers?\b/i.test(description);
   if(editing.direction==='in'){
-    ui('edit-target').disabled=transfers;
+    ui('edit-target').disabled=transfers||Boolean(editing.incoming);
     ui('receipt-note').textContent=transfers?'This repayment will count toward the transfer balance.':'Repayments reduce a payment up to the amount paid. Any excess stays visible on the Receipts tab.';
   }else if(!categoryChosen){
     const key=digest(normalize(description));
@@ -76,5 +77,5 @@ function saveEdit(event){
     prefs.links[editing.id]=ui('edit-target').disabled?'':ui('edit-target').value;
   }
   persist(true);ui('editor').close();paintDashboard();
-  if(isNew) setTab(editing.direction==='out'?'payments':'receipts');
+  if(isNew) setTab(editing.direction==='out'?'payments':editing.incoming?'money':'receipts');
 }

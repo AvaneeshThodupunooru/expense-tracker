@@ -1,10 +1,11 @@
 'use strict';
 
 let workbook, fileName='', activeTab='categories', categoryFilter='', query='', editing, categoryChosen=false;
-function paintMetrics(payments){
+function paintMetrics(payments, incoming){
   const {netSpend,unclear}=totals(payments);
   ui('metrics').replaceChildren(...[
     ['Spending after repayments',netSpend,'With unclear payments included'],
+    ['Money received',sum(incoming,r=>r.amount),incoming.length+' receipts without a linked expense'],
     ['Unclear expenses',unclear,payments.filter(p=>p.category==='Unclear').length+' payments to review']
   ].map(([label,value,detail])=>{
     const el=node('div',undefined,'metric');
@@ -43,7 +44,7 @@ function paintView(){
   const matches=item=> (!start || item.date>=start) && (!end || item.date<=end);
   const visiblePayments=payments.filter(matches);
   const visibleReceipts=receipts.filter(matches);
-  paintMetrics(visiblePayments);
+  paintMetrics(visiblePayments,visibleReceipts.filter(r=>!r.target));
   ui('range-info').textContent=start && end && start>end ? 'End date precedes start date' :
     (start||end) ? visiblePayments.length+' payments · Includes later repayments' : '';
   renderTable(visiblePayments,visibleReceipts,entries.filter(matches));
@@ -66,17 +67,29 @@ ui('all-dates').addEventListener('click',()=>{
 function renderTable(payments,receipts,entries){
   ui('table').parentElement.scrollTop=0;
   for(const btn of document.querySelectorAll('[data-tab]')) btn.setAttribute('aria-pressed',String(btn.dataset.tab===activeTab));
-  ui('filters').hidden=!['payments','receipts'].includes(activeTab);
+  ui('filters').hidden=!['payments','receipts','money'].includes(activeTab);
   ui('filter').hidden=activeTab!=='payments';
-  ui('sort-payments').hidden=activeTab!=='payments';
+  const sort=ui('sort-payments');
+  const amountLabel=activeTab==='payments'?'Paid':'Received';
+  sort.setAttribute('aria-label',activeTab==='payments'?'Sort payments':'Sort receipts');
+  sort.options[2].textContent=amountLabel+' · High to low';
+  sort.options[3].textContent=amountLabel+' · Low to high';
+  const order = {
+    oldest: (a,b) => a.date.localeCompare(b.date),
+    newest: (a,b) => b.date.localeCompare(a.date),
+    high: (a,b) => b.amount-a.amount,
+    low: (a,b) => a.amount-b.amount
+  };
+
   const notes={
     categories:'Select a category to see each payment. Transfers, investments and cash exchanges are shown below spending.',
     payments:'Open a payment to change its category or add cash received. Match an incoming transfer from the Receipts tab.',
+    money:'Includes transfers and other receipts without a linked expense. Open a receipt to match it to a payment.',
     receipts:'Open a receipt to match it to a payment. Unmatched receipts are recorded here and may include income or family funding.',
     people:'Paid and received are the amounts listed under each name. Matched back is the portion linked to payments tagged with that person. The difference can include shared bills or other transfers.'
   };
   ui('view-note').textContent=notes[activeTab];
-  const title={categories:'Spending by category',payments:'Payments',receipts:'Receipts',people:'Payments by person'};
+  const title={categories:'Spending by category',payments:'Payments',money:'Money received',receipts:'All receipts',people:'Payments by person'};
   ui('view-title').textContent=title[activeTab];
   if(activeTab==='categories'){
     const cls=['','num','num','num','num'];
@@ -109,13 +122,7 @@ function renderTable(payments,receipts,entries){
     const body=tableParts(['Date','Description','Category','Paid','Repaid','Your cost'],cls);
     const group=categoryGroups[categoryFilter];
     const list=payments.filter(p=>(!categoryFilter||p.category===categoryFilter||(group&&p.category.startsWith(group[0])))&&textMatches(p));
-    const order = {
-      oldest: (a,b) => a.date.localeCompare(b.date),
-      newest: (a,b) => b.date.localeCompare(a.date),
-      high: (a,b) => b.amount-a.amount,
-      low: (a,b) => a.amount-b.amount
-    };
-    list.sort(order[ui('sort-payments').value]);
+    list.sort(order[sort.value]);
     for(const p of list){
       const label=p.category==='Unclear'?node('span','Unclear expenses','badge'):categories[p.category];
       row(body,[dateText(p.date),action(p.description,()=>editItem(p)),label,rupees(p.amount),p.repaid?rupees(p.repaid):'—',excluded.has(p.category)?'—':rupees(p.net)],cls);
@@ -123,14 +130,15 @@ function renderTable(payments,receipts,entries){
     if(!list.length) showEmpty(body,'No matching payments.',cls.length);
     return;
   }
-  if(activeTab==='receipts'){
-    const cls=['date','','num',''];
-    const body=tableParts(['Date','Description','Received','Applied to'],cls);
-    const list=receipts.filter(textMatches);
+  if(activeTab==='receipts'||activeTab==='money'){
+    const cls=['date','','','num',''];
+    const body=tableParts(['Date','Description','From','Received','Applied to'],cls);
+    const list=receipts.filter(r=>(activeTab!=='money'||!r.target)&&textMatches(r));
+    list.sort(order[sort.value]);
     for(const p of list){
-      let status=p.transfers?'Transfer':'Unmatched';
+      let status=p.transfers?'Transfer':'Money received';
       if(p.target) status=p.target.description+(p.allocated!==p.amount?' ('+rupees(p.allocated)+' applied)':'');
-      row(body,[dateText(p.date),p.transfers&&!p.manual?p.description:action(p.description,()=>editItem(p)),rupees(p.amount),status],cls);
+      row(body,[dateText(p.date),p.transfers&&!p.manual?p.description:action(p.description,()=>editItem(p)),p.person||'—',rupees(p.amount),status],cls);
     }
     if(!list.length) showEmpty(body,'No matching receipts.',cls.length);
     return;

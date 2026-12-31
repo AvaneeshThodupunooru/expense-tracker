@@ -35,6 +35,7 @@ ui('sort-payments').addEventListener('change',paintView);
 ui('filter').addEventListener('change',()=>{categoryFilter=ui('filter').value;paintView();});
 ui('edit-category').replaceChildren(...Object.entries(categories).map(([val,label])=>option(val,label)));
 ui('add-expense').addEventListener('click',()=>editItem({direction:'out',manual:true}));
+ui('add-money').addEventListener('click',()=>editItem({direction:'in',manual:true,incoming:true}));
 ui('add-repayment').addEventListener('click',()=>editItem({direction:'in',manual:true}));
 ui('edit-category').addEventListener('change',()=>{categoryChosen=true;});
 ui('entry-description').addEventListener('input',()=>{

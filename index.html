@@ -12,7 +12,7 @@
 <script defer src="js/dashboard.js"></script>
 <script defer src="js/editor.js"></script>
 <script defer src="js/app.js"></script>
-<header class="top"><div class="top-inner"><div><h1>Expense Organizer</h1><p>Your spending, splits and transfers in one place.</p></div><div class="top-actions"><button class="secondary" id="open" type="button">Open Excel workbook</button><button class="secondary" id="link-excel" type="button">Link Excel workbook</button><button class="secondary" id="add-repayment" type="button">Add repayment</button><button class="primary" id="add-expense" type="button">Add expense</button><input id="file" type="file" accept=".xlsx,.xlsm" hidden></div></div></header>
+<header class="top"><div class="top-inner"><div><h1>Expense Organizer</h1><p>Your spending, splits and transfers in one place.</p></div><div class="top-actions"><button class="secondary" id="open" type="button">Open Excel workbook</button><button class="secondary" id="link-excel" type="button">Link Excel workbook</button><button class="secondary" id="add-money" type="button">Add money received</button><button class="secondary" id="add-repayment" type="button">Add repayment</button><button class="primary" id="add-expense" type="button">Add expense</button><input id="file" type="file" accept=".xlsx,.xlsm" hidden></div></div></header>
 <main>
   <div id="error" class="error" role="alert" hidden></div>
   <div id="storage" class="notice" hidden>Your browser blocked local storage. Changes will last until you close this tab.</div>
@@ -29,7 +29,7 @@
     </div>
     <div class="metrics" id="metrics"></div>
     <nav class="tabs" aria-label="Expense views">
-      <button type="button" data-tab="categories">Categories</button><button type="button" data-tab="payments">Payments</button><button type="button" data-tab="receipts">Receipts</button><button type="button" data-tab="people">People</button>
+      <button type="button" data-tab="categories">Categories</button><button type="button" data-tab="payments">Payments</button><button type="button" data-tab="money">Money received</button><button type="button" data-tab="receipts">All receipts</button><button type="button" data-tab="people">People</button>
     </nav>
     <section class="panel"><div class="panel-head"><h2 id="view-title"></h2><div id="filters" class="filters" hidden><input id="search" type="search" placeholder="Search descriptions" aria-label="Search descriptions"><select id="filter" aria-label="Filter by category"></select>
       <select id="sort-payments" aria-label="Sort payments">
