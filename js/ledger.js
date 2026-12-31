@@ -36,7 +36,7 @@ function recalculate(){
   }
   for(const payment of payments) payment.net=payment.amount-payment.repaid;
 }
-function totals(){
+function totals(payments){
   const spending=payments.filter(item=>!excluded.has(item.category));
   const netSpend=sum(spending,item=>item.net);
   return {netSpend,

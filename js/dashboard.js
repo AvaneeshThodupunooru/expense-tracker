@@ -1,8 +1,8 @@
 'use strict';
 
 let workbook, fileName='', activeTab='categories', categoryFilter='', query='', editing, categoryChosen=false;
-function paintMetrics(){
-  const {netSpend,unclear}=totals();
+function paintMetrics(payments){
+  const {netSpend,unclear}=totals(payments);
   ui('metrics').replaceChildren(...[
     ['Spending after repayments',netSpend,'With unclear payments included'],
     ['Unclear expenses',unclear,payments.filter(p=>p.category==='Unclear').length+' payments to review']
@@ -39,6 +39,32 @@ function setTab(tab,category=''){
   activeTab=tab;categoryFilter=category;query='';ui('search').value='';paintView();
 }
 function paintView(){
+  const start=ui('from-date').value, end=ui('to-date').value;
+  const matches=item=> (!start || item.date>=start) && (!end || item.date<=end);
+  const visiblePayments=payments.filter(matches);
+  const visibleReceipts=receipts.filter(matches);
+  paintMetrics(visiblePayments);
+  ui('range-info').textContent=start && end && start>end ? 'End date precedes start date' :
+    (start||end) ? visiblePayments.length+' payments · Includes later repayments' : '';
+  renderTable(visiblePayments,visibleReceipts,entries.filter(matches));
+}
+ui('month').addEventListener('change',()=>{
+  const month=ui('month').value;
+  ui('from-date').value=month?month+'-01':'';
+  const [year,number]=month.split('-').map(Number);
+  ui('to-date').value=month?month+'-'+new Date(year,number,0).getDate():'';
+  paintView();
+});
+for(const id of ['from-date','to-date']) ui(id).addEventListener('change',()=>{
+  ui('month').value='';
+  paintView();
+});
+ui('all-dates').addEventListener('click',()=>{
+  for(const id of ['month','from-date','to-date']) ui(id).value='';
+  paintView();
+});
+function renderTable(payments,receipts,entries){
+  ui('table').parentElement.scrollTop=0;
   for(const btn of document.querySelectorAll('[data-tab]')) btn.setAttribute('aria-pressed',String(btn.dataset.tab===activeTab));
   ui('filters').hidden=!['payments','receipts'].includes(activeTab);
   ui('filter').hidden=activeTab!=='payments';
@@ -58,6 +84,7 @@ function paintView(){
     const present=Object.keys(categories).filter(cat=>payments.some(p=>p.category===cat));
     const ordered=[...present.filter(cat=>!excluded.has(cat)),...present.filter(cat=>excluded.has(cat))];
     if(!ordered.includes('Transfers')&&receipts.some(p=>p.transfers)) ordered.push('Transfers');
+    if(!ordered.length) showEmpty(body,'No payments in this period.',cls.length);
     for(const cat of ordered){
       const list=payments.filter(p=>p.category===cat);
       const paid=sum(list,p=>p.amount);
@@ -133,7 +160,7 @@ function paintDashboard(){
   ui('file-info').textContent=(base?.name||'Local ledger')+' · '+period+' · '+entries.length+' entries'+extra;
   if(prefs.manual.length) ui('file-info').textContent+=' · '+prefs.manual.length+' added here';
   if(base?.missing) ui('file-info').textContent+=' · '+base.missing+' rows need a date or description';
-  paintMetrics();paintView();
+  paintView();
 }
 async function importSheet(index){
   ui('error').hidden=true;

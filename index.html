@@ -20,6 +20,13 @@
   <section id="welcome" class="empty"><h2>Start tracking your spending</h2><p>Add an expense or repayment, or open an Excel workbook to bring in your history.</p><p class="muted">The ledger is saved in this browser. Opening another workbook replaces the imported rows and keeps entries added here.</p></section>
   <div id="dashboard" hidden>
     <div class="meta"><span id="file-info"></span><label id="sheet-label" hidden>Sheet <select id="sheet"></select></label></div>
+    <div class="filters period">
+      <label>Month <input id="month" type="month"></label>
+      <label>From <input id="from-date" type="date"></label>
+      <label>To <input id="to-date" type="date"></label>
+      <button id="all-dates" type="button">All dates</button>
+      <span id="range-info" role="status"></span>
+    </div>
     <div class="metrics" id="metrics"></div>
     <nav class="tabs" aria-label="Expense views">
       <button type="button" data-tab="categories">Categories</button><button type="button" data-tab="payments">Payments</button><button type="button" data-tab="receipts">Receipts</button><button type="button" data-tab="people">People</button>
